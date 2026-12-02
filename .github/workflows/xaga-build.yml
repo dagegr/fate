@@ -172,8 +172,10 @@ jobs:
           assert 'authorized_keys injected' not in s, '补丁已存在'
           s = s.replace(anchor, anchor + inject, 1)
 
-          # 兜底：密码登录也放开（公钥异常时仍可进）
-          s = s.replace('PasswordAuthentication no', 'PasswordAuthentication yes', 1)
+          # 注意：上游 tools/validate-rootfs.py 硬性要求
+          #   PermitRootLogin no + PasswordAuthentication no
+          # 改成 yes 会让构建在 8b 步直接失败，所以这里保持原样，
+          # 远程入口只走 PubkeyAuthentication（不受该开关影响）。
 
           open(p, 'w').write(s)
           print('common.sh patched')
