@@ -142,6 +142,38 @@ jobs:
           PY
           sed -n '/distro_install_packages()/,/^}/p' rootfs/distros/arch.sh
 
+      - name: 注入 SSH 公钥（无键盘首启后远程接管）
+        if: ${{ !inputs.boot_only }}
+        run: |
+          python3 - <<'PYEOF'
+          p = 'rootfs/distros/common.sh'
+          s = open(p).read()
+
+          PUBKEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIICN69mEeonp0uhsonN7AQgCwQHPe5X/RP/XSFJES68R xaga-linux-mobian"
+
+          anchor = '\tdistro_chroot "$root" passwd -l "$user"\n'
+          assert anchor in s, 'common.sh 锚点不存在，上游结构可能已变'
+
+          inject = (
+              '\t# 注入构建方公钥：设备无输入设备，首启后靠 SSH 接管\n'
+              '\tinstall -d -m 0700 "$root/home/$user/.ssh"\n'
+              '\tprintf \'%s\\n\' "' + PUBKEY + '" > "$root/home/$user/.ssh/authorized_keys"\n'
+              '\tchmod 0600 "$root/home/$user/.ssh/authorized_keys"\n'
+              '\tdistro_chroot "$root" chown -R "$user:$user" "/home/$user/.ssh"\n'
+              '\techo "authorized_keys injected for $user"\n'
+          )
+          assert 'authorized_keys injected' not in s, '补丁已存在'
+          s = s.replace(anchor, anchor + inject, 1)
+
+          # 兜底：密码登录也放开（公钥异常时仍可进）
+          s = s.replace('PasswordAuthentication no', 'PasswordAuthentication yes', 1)
+
+          open(p, 'w').write(s)
+          print('common.sh patched')
+          PYEOF
+          grep -n -A7 '注入构建方公钥' rootfs/distros/common.sh
+          grep -n 'PasswordAuthentication' rootfs/../rootfs/distros/common.sh
+
       - name: 构建内核 + rootfs
         if: ${{ !inputs.boot_only }}
         env:
