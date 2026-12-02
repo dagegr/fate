@@ -30,6 +30,13 @@ on:
         description: "Wi-Fi 密码 WPA2-PSK（只经 API 传入，不进仓库历史）"
         type: string
         default: ""
+      profile:
+        description: "镜像用途：desktop（Linux 桌面）或 server（服务器 + NAS 一体）"
+        type: choice
+        options:
+          - desktop
+          - server
+        default: desktop
 
 permissions:
   contents: read
@@ -173,6 +180,55 @@ jobs:
           PYEOF
           grep -n -A7 '注入构建方公钥' rootfs/distros/common.sh
           grep -n 'PasswordAuthentication' rootfs/../rootfs/distros/common.sh
+
+      - name: 预置服务器套件（profile=server）
+        if: ${{ !inputs.boot_only && inputs.profile == 'server' }}
+        env:
+          SRV_SCRIPT_B64: "IyEvdXNyL2Jpbi9lbnYgYmFzaAojIHhhZ2Eg5pyN5Yqh5Zmo6ZWc5YOP6aaW5ZCv6YWN572u77yIcHJvZmlsZT1zZXJ2ZXLvvIkKIyDova/ku7bljIXlnKjmnoTlu7rml7blt7LpooToo4Xov5vplZzlg4/vvIzov5nph4zlj6rlgZrphY3nva7vvIzlm6DmraTnp5LnuqflrozmiJDjgIHkuI3kvp3otZbnvZHnu5wKc2V0IC11byBwaXBlZmFpbAoKTE9HPS92YXIvbG9nL3hhZ2Etc2VydmVyLXByb3Zpc2lvbi5sb2cKZXhlYyA+PiIkTE9HIiAyPiYxCmVjaG8gIj09PT09ICQoZGF0ZSAtSXMpIHN0YXJ0ID09PT09IgoKVT1tb2JpYW4KRE9ORT0vdmFyL2xpYi94YWdhLXNlcnZlci1wcm92aXNpb24uZG9uZQoKIyAtLS0tLS0tLS0tLS0tLS0tIOebruW9lSAtLS0tLS0tLS0tLS0tLS0tCmluc3RhbGwgLWQgL3Nydi9uYXMvbWVkaWEgL3Nydi9uYXMvZG93bmxvYWRzIC9zcnYvbmFzL2JhY2t1cCAvc3J2L25hcy9waG90b3MgL3Nydi93d3cKY2hvd24gLVIgIiRVOiRVIiAvc3J2L25hcyAvc3J2L3d3dwoKIyAtLS0tLS0tLS0tLS0tLS0tIFNhbWJhIC0tLS0tLS0tLS0tLS0tLS0KY2F0ID4gL2V0Yy9zYW1iYS9zbWIuY29uZiA8PCdTTUJDT05GJwpbZ2xvYmFsXQogICB3b3JrZ3JvdXAgPSBXT1JLR1JPVVAKICAgc2VydmVyIHN0cmluZyA9IHhhZ2Egc2VydmVyCiAgIHNlY3VyaXR5ID0gdXNlcgogICBtYXAgdG8gZ3Vlc3QgPSBCYWQgVXNlcgogICBzZXJ2ZXIgbWluIHByb3RvY29sID0gU01CMgogICB1bml4IGNoYXJzZXQgPSBVVEYtOAogICBkb3MgY2hhcnNldCA9IENQOTM2CiAgIGxvYWQgcHJpbnRlcnMgPSBubwogICBwcmludGluZyA9IGJzZAogICBwcmludGNhcCBuYW1lID0gL2Rldi9udWxsCiAgIGRpc2FibGUgc3Bvb2xzcyA9IHllcwoKW21lZGlhXQogICBwYXRoID0gL3Nydi9uYXMvbWVkaWEKICAgYnJvd3NlYWJsZSA9IHllcwogICByZWFkIG9ubHkgPSBubwogICB2YWxpZCB1c2VycyA9IG1vYmlhbgogICBmb3JjZSB1c2VyID0gbW9iaWFuCgpbZG93bmxvYWRzXQogICBwYXRoID0gL3Nydi9uYXMvZG93bmxvYWRzCiAgIGJyb3dzZWFibGUgPSB5ZXMKICAgcmVhZCBvbmx5ID0gbm8KICAgdmFsaWQgdXNlcnMgPSBtb2JpYW4KICAgZm9yY2UgdXNlciA9IG1vYmlhbgoKW2JhY2t1cF0KICAgcGF0aCA9IC9zcnYvbmFzL2JhY2t1cAogICBicm93c2VhYmxlID0geWVzCiAgIHJlYWQgb25seSA9IG5vCiAgIHZhbGlkIHVzZXJzID0gbW9iaWFuCiAgIGZvcmNlIHVzZXIgPSBtb2JpYW4KCltwaG90b3NdCiAgIHBhdGggPSAvc3J2L25hcy9waG90b3MKICAgYnJvd3NlYWJsZSA9IHllcwogICByZWFkIG9ubHkgPSBubwogICB2YWxpZCB1c2VycyA9IG1vYmlhbgogICBmb3JjZSB1c2VyID0gbW9iaWFuCgpbd3d3XQogICBwYXRoID0gL3Nydi93d3cKICAgYnJvd3NlYWJsZSA9IHllcwogICByZWFkIG9ubHkgPSBubwogICB2YWxpZCB1c2VycyA9IG1vYmlhbgogICBmb3JjZSB1c2VyID0gbW9iaWFuClNNQkNPTkYKCnByaW50ZiAnMTIzNFxuMTIzNFxuJyB8IHNtYnBhc3N3ZCAtYSAtcyAiJFUiIDI+L2Rldi9udWxsIHx8IHRydWUKc3lzdGVtY3RsIGVuYWJsZSAtLW5vdyBzbWIgMj4mMSB8fCBzeXN0ZW1jdGwgZW5hYmxlIC0tbm93IHNtYmQgMj4mMSB8fCB0cnVlCnN5c3RlbWN0bCBlbmFibGUgLS1ub3cgbm1iIDI+JjEgfHwgc3lzdGVtY3RsIGVuYWJsZSAtLW5vdyBubWJkIDI+JjEgfHwgdHJ1ZQoKIyAtLS0tLS0tLS0tLS0tLS0tIHFCaXR0b3JyZW50IC0tLS0tLS0tLS0tLS0tLS0KaW5zdGFsbCAtZCAiL2hvbWUvJFUvLmNvbmZpZy9xQml0dG9ycmVudCIKY2F0ID4gIi9ob21lLyRVLy5jb25maWcvcUJpdHRvcnJlbnQvcUJpdHRvcnJlbnQuY29uZiIgPDwnUUJDT05GJwpbTGVnYWxOb3RpY2VdCkFjY2VwdGVkPXRydWUKCltQcmVmZXJlbmNlc10KV2ViVUlcUG9ydD04MDgwCldlYlVJXEFkZHJlc3M9KgpXZWJVSVxMb2NhbEhvc3RBdXRoPWZhbHNlCldlYlVJXEF1dGhTdWJuZXRXaGl0ZWxpc3RFbmFibGVkPXRydWUKV2ViVUlcQXV0aFN1Ym5ldFdoaXRlbGlzdD0xMjcuMC4wLjEvMzIsIDE5Mi4xNjguMC4wLzE2LCAxMDAuNjQuMC4wLzEwCkRvd25sb2Fkc1xTYXZlUGF0aD0vc3J2L25hcy9kb3dubG9hZHMvCkRvd25sb2Fkc1xUZW1wUGF0aEVuYWJsZWQ9dHJ1ZQpEb3dubG9hZHNcVGVtcFBhdGg9L3Nydi9uYXMvZG93bmxvYWRzLy50bXAvClFCQ09ORgpjaG93biAtUiAiJFU6JFUiICIvaG9tZS8kVS8uY29uZmlnL3FCaXR0b3JyZW50IgoKY2F0ID4gL2V0Yy9zeXN0ZW1kL3N5c3RlbS9xYml0dG9ycmVudC1ub3hALnNlcnZpY2UgPDwnUUJVTklUJwpbVW5pdF0KRGVzY3JpcHRpb249cUJpdHRvcnJlbnQtbm94ICglaSkKQWZ0ZXI9bmV0d29yay1vbmxpbmUudGFyZ2V0CldhbnRzPW5ldHdvcmstb25saW5lLnRhcmdldAoKW1NlcnZpY2VdClR5cGU9c2ltcGxlClVzZXI9JWkKR3JvdXA9JWkKRXhlY1N0YXJ0PS91c3IvYmluL3FiaXR0b3JyZW50LW5veCAtLXdlYnVpLXBvcnQ9ODA4MApSZXN0YXJ0PW9uLWZhaWx1cmUKUmVzdGFydFNlYz0xMApOb05ld1ByaXZpbGVnZXM9dHJ1ZQoKW0luc3RhbGxdCldhbnRlZEJ5PW11bHRpLXVzZXIudGFyZ2V0ClFCVU5JVApzeXN0ZW1jdGwgZGFlbW9uLXJlbG9hZApzeXN0ZW1jdGwgZW5hYmxlIC0tbm93ICJxYml0dG9ycmVudC1ub3hAJFUiIDI+JjEgfHwgdHJ1ZQoKIyAtLS0tLS0tLS0tLS0tLS0tIG5naW54IC0tLS0tLS0tLS0tLS0tLS0KY2F0ID4gL3Nydi93d3cvaW5kZXguaHRtbCA8PCdIVE1MJwo8IWRvY3R5cGUgaHRtbD4KPGh0bWwgbGFuZz0iemgtQ04iPjxoZWFkPjxtZXRhIGNoYXJzZXQ9InV0Zi04Ij4KPG1ldGEgbmFtZT0idmlld3BvcnQiIGNvbnRlbnQ9IndpZHRoPWRldmljZS13aWR0aCxpbml0aWFsLXNjYWxlPTEiPgo8dGl0bGU+eGFnYSBzZXJ2ZXI8L3RpdGxlPgo8c3R5bGU+Cjpyb290e2NvbG9yLXNjaGVtZTpsaWdodCBkYXJrfQpib2R5e2ZvbnQ6MTVweC8xLjcgc3lzdGVtLXVpLC1hcHBsZS1zeXN0ZW0sIlNlZ29lIFVJIixzYW5zLXNlcmlmO21heC13aWR0aDo3MjBweDttYXJnaW46NnZoIGF1dG87cGFkZGluZzowIDIwcHh9Cmgxe2ZvbnQtc2l6ZToyMnB4O21hcmdpbjowIDAgNHB4fQpwLnN1YntvcGFjaXR5Oi42O21hcmdpbjowIDAgMjhweDtmb250LXNpemU6MTNweH0KdWx7bGlzdC1zdHlsZTpub25lO3BhZGRpbmc6MH0KbGl7cGFkZGluZzoxMnB4IDA7Ym9yZGVyLWJvdHRvbToxcHggc29saWQgcmdiYSgxMjgsMTI4LDEyOCwuMjIpfQpsaSBie2Rpc3BsYXk6YmxvY2s7Zm9udC13ZWlnaHQ6NjAwfQpsaSBzcGFue29wYWNpdHk6LjY1O2ZvbnQtc2l6ZToxM3B4O3dvcmQtYnJlYWs6YnJlYWstYWxsfQpjb2Rle2JhY2tncm91bmQ6cmdiYSgxMjgsMTI4LDEyOCwuMTQpO3BhZGRpbmc6MnB4IDZweDtib3JkZXItcmFkaXVzOjRweDtmb250LXNpemU6MTNweH0KPC9zdHlsZT48L2hlYWQ+PGJvZHk+CjxoMT54YWdhIHNlcnZlcjwvaDE+CjxwIGNsYXNzPSJzdWIiPlJlZG1pIE5vdGUgMTFUIFBybyDCtyBBcmNoIExpbnV4IEFSTSDCtyBNVDY4OTU8L3A+Cjx1bD4KPGxpPjxiPkNvY2twaXQg566h55CG6Z2i5p2/PC9iPjxzcGFuPmh0dHA6Ly/mnKzmnLpJUDo5MDkwICZuYnNwO3wmbmJzcDsg55So57O757uf6LSm5Y+3IG1vYmlhbiDnmbvlvZU8L3NwYW4+PC9saT4KPGxpPjxiPnFCaXR0b3JyZW50IOS4i+i9vTwvYj48c3Bhbj5odHRwOi8v5pys5py6SVA6ODA4MCAmbmJzcDt8Jm5ic3A7IOWxgOWfn+e9keWFjeWvhjwvc3Bhbj48L2xpPgo8bGk+PGI+U2FtYmEg5YWx5LqrPC9iPjxzcGFuPlxc5pys5py6SVBcbWVkaWEgJm5ic3A7IGRvd25sb2FkcyAvIGJhY2t1cCAvIHBob3RvcyAvIHd3dzwvc3Bhbj48L2xpPgo8bGk+PGI+UG9zdGdyZVNRTDwvYj48c3Bhbj48Y29kZT5wc3FsIC1oIDEyNy4wLjAuMSAtVSBwb3N0Z3JlczwvY29kZT48L3NwYW4+PC9saT4KPGxpPjxiPlZhbGtlee+8iFJlZGlzIOWFvOWuue+8iTwvYj48c3Bhbj48Y29kZT52YWxrZXktY2xpPC9jb2RlPiAmbmJzcDsg56uv5Y+jIDYzNzk8L3NwYW4+PC9saT4KPGxpPjxiPkRvY2tlcjwvYj48c3Bhbj48Y29kZT5kb2NrZXIgcHM8L2NvZGU+77yI5b2T5YmN55So5oi35bey5ZyoIGRvY2tlciDnu4TvvIk8L3NwYW4+PC9saT4KPGxpPjxiPlRhaWxzY2FsZTwvYj48c3Bhbj48Y29kZT50YWlsc2NhbGUgdXA8L2NvZGU+IOWQjuWPr+S7juWklue9keiuv+mXrjwvc3Bhbj48L2xpPgo8bGk+PGI+572R56uZ5qC555uu5b2VPC9iPjxzcGFuPi9zcnYvd3d3PC9zcGFuPjwvbGk+CjwvdWw+CjwvYm9keT48L2h0bWw+CkhUTUwKY2hvd24gLVIgIiRVOiRVIiAvc3J2L3d3dwoKaW5zdGFsbCAtZCAvZXRjL25naW54L2h0dHAuZApybSAtZiAvZXRjL25naW54L2h0dHAuZC9kZWZhdWx0LmNvbmYKY2F0ID4gL2V0Yy9uZ2lueC9odHRwLmQveGFnYS5jb25mIDw8J05HWCcKc2VydmVyIHsKICAgIGxpc3RlbiA4MCBkZWZhdWx0X3NlcnZlcjsKICAgIGxpc3RlbiBbOjpdOjgwIGRlZmF1bHRfc2VydmVyOwogICAgc2VydmVyX25hbWUgXzsKICAgIHJvb3QgL3Nydi93d3c7CiAgICBpbmRleCBpbmRleC5odG1sOwogICAgYXV0b2luZGV4IG9uOwogICAgY2hhcnNldCB1dGYtODsKICAgIGxvY2F0aW9uIC8geyB0cnlfZmlsZXMgJHVyaSAkdXJpLyA9NDA0OyB9Cn0KTkdYCm5naW54IC10ID4vZGV2L251bGwgMj4mMSAmJiBzeXN0ZW1jdGwgZW5hYmxlIC0tbm93IG5naW54IDI+JjEgfHwgZWNobyAiV0FSTjogbmdpbngg6YWN572u5qCh6aqM5aSx6LSlIgoKIyAtLS0tLS0tLS0tLS0tLS0tIFBvc3RncmVTUUwgLS0tLS0tLS0tLS0tLS0tLQppZiBbICEgLXMgL3Zhci9saWIvcG9zdGdyZXMvZGF0YS9QR19WRVJTSU9OIF07IHRoZW4KCWluc3RhbGwgLWQgLW8gcG9zdGdyZXMgLWcgcG9zdGdyZXMgL3Zhci9saWIvcG9zdGdyZXMvZGF0YQoJc3UgLXMgL2Jpbi9iYXNoIHBvc3RncmVzIC1jIFwKCQkiaW5pdGRiIC1EIC92YXIvbGliL3Bvc3RncmVzL2RhdGEgLS1sb2NhbGU9Qy5VVEYtOCAtLWVuY29kaW5nPVVURjgiIDI+JjEgfHwgZWNobyAiV0FSTjogaW5pdGRiIOWksei0pSIKZmkKc3lzdGVtY3RsIGVuYWJsZSAtLW5vdyBwb3N0Z3Jlc3FsIDI+JjEgfHwgdHJ1ZQoKIyAtLS0tLS0tLS0tLS0tLS0tIFZhbGtleSAtLS0tLS0tLS0tLS0tLS0tCnN5c3RlbWN0bCBlbmFibGUgLS1ub3cgdmFsa2V5IDI+JjEgfHwgc3lzdGVtY3RsIGVuYWJsZSAtLW5vdyByZWRpcyAyPiYxIHx8IHRydWUKCiMgLS0tLS0tLS0tLS0tLS0tLSBEb2NrZXIgLS0tLS0tLS0tLS0tLS0tLQpnZXRlbnQgZ3JvdXAgZG9ja2VyID4vZGV2L251bGwgMj4mMSAmJiB1c2VybW9kIC1hRyBkb2NrZXIgIiRVIiAyPiYxIHx8IHRydWUKc3lzdGVtY3RsIGVuYWJsZSAtLW5vdyBkb2NrZXIgMj4mMSB8fCBlY2hvICJXQVJOOiBkb2NrZXIg5ZCv5Yqo5aSx6LSl77yI5YaF5qC4IGNncm91cCDlj6/og73kuI3lhbzlrrnvvIkiCgojIC0tLS0tLS0tLS0tLS0tLS0gQ29ja3BpdCAtLS0tLS0tLS0tLS0tLS0tCnN5c3RlbWN0bCBlbmFibGUgLS1ub3cgY29ja3BpdC5zb2NrZXQgMj4mMSB8fCB0cnVlCgojIC0tLS0tLS0tLS0tLS0tLS0gYXZhaGnvvJp4YWdhLmxvY2FsIC0tLS0tLS0tLS0tLS0tLS0Kc3lzdGVtY3RsIGVuYWJsZSAtLW5vdyBhdmFoaS1kYWVtb24gMj4mMSB8fCB0cnVlCgojIC0tLS0tLS0tLS0tLS0tLS0gVGFpbHNjYWxl77yI6KOF5aW95LiN55m75b2V77yJIC0tLS0tLS0tLS0tLS0tLS0Kc3lzdGVtY3RsIGVuYWJsZSB0YWlsc2NhbGVkIDI+JjEgfHwgdHJ1ZQoKdG91Y2ggIiRET05FIgplY2hvICI9PT09PSAkKGRhdGUgLUlzKSBkb25lID09PT09IgppcCAtNCBhZGRyIHNob3cgd2xhbjAgMj4vZGV2L251bGwgfCBncmVwICdpbmV0ICcKZWNobyAi5pyN5Yqh54q25oCB77yaIgpmb3IgcyBpbiBzbWIgc21iZCBubWIgbm1iZCBuZ2lueCBwb3N0Z3Jlc3FsIHZhbGtleSBkb2NrZXIgY29ja3BpdC5zb2NrZXQgYXZhaGktZGFlbW9uIHRhaWxzY2FsZWQgInFiaXR0b3JyZW50LW5veEAkVSI7IGRvCglwcmludGYgJyAgJS0yNHMgJXNcbicgIiRzIiAiJChzeXN0ZW1jdGwgaXMtYWN0aXZlICIkcyIgMj4vZGV2L251bGwpIgpkb25lCg=="
+          SRV_UNIT_B64: "W1VuaXRdCkRlc2NyaXB0aW9uPXhhZ2Egc2VydmVyIGZpcnN0LWJvb3QgcHJvdmlzaW9uaW5nCkFmdGVyPWxvY2FsLWZzLnRhcmdldCBuZXR3b3JrLnRhcmdldApDb25kaXRpb25QYXRoRXhpc3RzPSEvdmFyL2xpYi94YWdhLXNlcnZlci1wcm92aXNpb24uZG9uZQoKW1NlcnZpY2VdClR5cGU9b25lc2hvdApFeGVjU3RhcnQ9L3Vzci9sb2NhbC9iaW4veGFnYS1zZXJ2ZXItcHJvdmlzaW9uLnNoClJlbWFpbkFmdGVyRXhpdD15ZXMKVGltZW91dFN0YXJ0U2VjPTkwMApTdGFuZGFyZE91dHB1dD1qb3VybmFsClN0YW5kYXJkRXJyb3I9am91cm5hbAoKW0luc3RhbGxdCldhbnRlZEJ5PW11bHRpLXVzZXIudGFyZ2V0Cg=="
+        run: |
+          python3 - "$SRV_SCRIPT_B64" "$SRV_UNIT_B64" <<'PYEOF'
+          import sys
+          SCRIPT, UNIT = sys.argv[1], sys.argv[2]
+
+          # 1) arch.sh —— 把服务器套件加入构建期安装列表（烤进镜像，不靠首启下载）
+          p = 'rootfs/distros/arch.sh'
+          s = open(p).read()
+          anchor = '\t\tiproute2 bash shadow"\n'
+          assert anchor in s, 'arch.sh 包列表锚点未找到'
+          pkgs = (
+              '\tdistro_install_packages "$root" "git htop tmux nano vim unzip curl wget rsync \\\n'
+              '\t\tcockpit cockpit-packagekit cockpit-storaged docker docker-compose \\\n'
+              '\t\ttailscale avahi nss-mdns samba qbittorrent-nox \\\n'
+              '\t\tnginx postgresql valkey nodejs npm python python-pip"\n'
+          )
+          assert 'qbittorrent-nox' not in s, 'arch.sh 已打过服务器补丁'
+          s = s.replace(anchor, anchor + pkgs, 1)
+          open(p, 'w').write(s)
+          print('arch.sh patched: server packages')
+
+          # 2) common.sh —— 首启配置脚本 + systemd 单元
+          p = 'rootfs/distros/common.sh'
+          s = open(p).read()
+          anchor = '\tdistro_enable_units "$root" mt6895-firstboot.service\n'
+          assert anchor in s, 'common.sh finalize 锚点未找到'
+          inject = (
+              '\tinstall -d "$root/usr/local/bin" "$root/etc/systemd/system"\n'
+              '\tprintf \'%s\' "' + SCRIPT + '" | base64 -d > "$root/usr/local/bin/xaga-server-provision.sh"\n'
+              '\tchmod 0755 "$root/usr/local/bin/xaga-server-provision.sh"\n'
+              '\tprintf \'%s\' "' + UNIT + '" | base64 -d > "$root/etc/systemd/system/xaga-server-provision.service"\n'
+              '\tdistro_enable_units "$root" xaga-server-provision.service\n'
+              '\techo "server provisioning staged"\n'
+          )
+          assert 'xaga-server-provision' not in s, 'common.sh 已打过服务器补丁'
+          s = s.replace(anchor, anchor + inject, 1)
+          open(p, 'w').write(s)
+          print('common.sh patched for server')
+          PYEOF
+          echo "--- arch.sh 服务器包已注入 ---"
+          grep -n -A4 'qbittorrent-nox' rootfs/distros/arch.sh
+          echo "--- common.sh 首启脚本已注入 ---"
+          grep -c 'xaga-server-provision' rootfs/distros/common.sh
 
       - name: 构建内核 + rootfs
         if: ${{ !inputs.boot_only }}
