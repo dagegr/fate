@@ -22,6 +22,14 @@ on:
         description: "只编内核 + boot.img（跳过 rootfs，快很多）"
         type: boolean
         default: false
+      wifi_ssid:
+        description: "Wi-Fi 名称 SSID（留空则不预置网络）"
+        type: string
+        default: ""
+      wifi_password:
+        description: "Wi-Fi 密码 WPA2-PSK（只经 API 传入，不进仓库历史）"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -136,6 +144,9 @@ jobs:
 
       - name: 构建内核 + rootfs
         if: ${{ !inputs.boot_only }}
+        env:
+          WIFI_SSID: ${{ inputs.wifi_ssid }}
+          WIFI_PASSWORD: ${{ inputs.wifi_password }}
         run: |
           set -euo pipefail
           cd rootfs
@@ -146,6 +157,13 @@ jobs:
           LOG="$GITHUB_WORKSPACE/out/build.log"
           # 构建输出重定向到文件：GitHub 日志接口超过 4MB 会截断，
           # 之前出错时日志尾部被吃掉，完全看不到真实原因。
+          WIFI_ARGS=()
+          if [ -n "${WIFI_SSID:-}" ]; then
+            WIFI_ARGS=(--wifi-ssid "$WIFI_SSID" --wifi-password "${WIFI_PASSWORD:-}")
+            echo "预置 Wi-Fi: $WIFI_SSID"
+          else
+            echo "未预置 Wi-Fi"
+          fi
           if sudo -E bash ./build.sh \
               --device "$DEVICE" \
               --distro "${{ inputs.distro }}" \
@@ -154,6 +172,7 @@ jobs:
               --kernel-repo "$GITHUB_WORKSPACE/linux" \
               --kernel-ref "$KREF" \
               --out "$GITHUB_WORKSPACE/out" \
+              "${WIFI_ARGS[@]}" \
               --jobs "$(nproc)" >"$LOG" 2>&1; then
             echo "=== 构建成功，日志最后 30 行 ==="
             tail -n 30 "$LOG"
